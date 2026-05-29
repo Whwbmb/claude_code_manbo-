@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Quick switch between Claude (Anthropic) and DeepSeek models.
 # Usage:
-#   ./switch-model.sh claude       -> use Claude (caveman on)
-#   ./switch-model.sh deepseek     -> use DeepSeek direct (caveman on, opus-4-1 -> v4-pro, NO thinking)
-#   ./switch-model.sh deepseek-proxy -> use DeepSeek via local proxy (caveman on, deepseek-v4-pro + thinking)
+#   ./switch-model.sh claude       -> use Claude (Anthropic native)
+#   ./switch-model.sh deepseek     -> use DeepSeek direct (opus-4-1 -> v4-pro, NO thinking)
+#   ./switch-model.sh deepseek-proxy -> use DeepSeek via local proxy (deepseek-v4-pro + thinking)
 #   ./switch-model.sh              -> show current
 
 set -e
@@ -52,7 +52,7 @@ case "${1:-}" in
       exit 0
     fi
     cp "$CLAUDE_SRC" "$TARGET"
-    echo "Switched to Claude (caveman on, Anthropic API)"
+    echo "Switched to Claude (Anthropic API)"
     echo "RESTART Claude Code now — settings load only at startup."
     ;;
 
@@ -62,14 +62,14 @@ case "${1:-}" in
       exit 0
     fi
     cp "$DEEPSEEK_SRC" "$TARGET"
-    echo "Switched to DeepSeek (caveman ON, opus slot -> deepseek-v4-pro)"
+    echo "Switched to DeepSeek (opus slot -> deepseek-v4-pro)"
     echo "RESTART Claude Code now — settings load only at startup."
     ;;
 
   deepseek-proxy|dsp)
     start_proxy
     cp "$PROXY_SRC" "$TARGET"
-    echo "Switched to DeepSeek via PROXY (caveman ON, deepseek-v4-pro + adaptive thinking)"
+    echo "Switched to DeepSeek via PROXY (deepseek-v4-pro + adaptive thinking)"
     echo "RESTART Claude Code now — settings load only at startup."
     echo "(Proxy keeps running in background; switching to claude/deepseek does not stop it.)"
     ;;
@@ -78,12 +78,10 @@ case "${1:-}" in
     echo "Current model: $(current)"
     case "$(current)" in
       Claude)
-        echo "  env: Anthropic (all blank)"
-        echo "  caveman: on" ;;
+        echo "  env: Anthropic (all blank)" ;;
       DeepSeek-Proxy)
         echo "  env: local proxy http://127.0.0.1:$PROXY_PORT -> DeepSeek"
         echo "  opus slot -> deepseek-v4-pro + adaptive thinking (proxy fixes role:system)"
-        echo "  caveman: on"
         if ss -ltn 2>/dev/null | grep -q "127.0.0.1:$PROXY_PORT"; then
           echo "  proxy: running on :$PROXY_PORT"
         else
@@ -91,8 +89,7 @@ case "${1:-}" in
         fi ;;
       *)
         echo "  env: DeepSeek (https://api.deepseek.com/anthropic)"
-        echo "  opus slot -> claude-opus-4-1-20250805 -> deepseek-v4-pro (no thinking)"
-        echo "  caveman: on" ;;
+        echo "  opus slot -> claude-opus-4-1-20250805 -> deepseek-v4-pro (no thinking)" ;;
     esac
     ;;
 
